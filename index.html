@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>木材人库存后台管理系统 - 完整单机版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <link href="https://unpkg.com/layui@2.9.0/dist/css/layui.css" rel="stylesheet">
+  <style>
+    body { background-color: #f2f2f2; padding: 15px; }
+    .layui-card { padding: 15px; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.05); }
+    .stats-bar { background: #F7F7F7; border: 1px solid #dedede; padding: 10px 15px; margin-bottom: 15px; font-size: 14px; border-radius: 2px; }
+    .stats-bar .highlight { font-size: 20px; font-weight: 600; color: #F30101; margin: 0 5px; }
+    .search-row .layui-inline { margin-bottom: 10px; }
+    .btn-orange { background-color: #FE6A3C !important; color: #fff; }
+    /* 调整弹窗内表单的间距 */
+    .layui-elem-field { margin-top: 20px; border-color: #e6e6e6; }
+    .layui-elem-field legend { font-size: 14px; font-weight: bold; color: #666; }
+  </style>
+</head>
+<body>
+
+<div class="layui-fluid">
+  <div class="layui-card">
+    <form class="layui-form">
+      <div class="stats-bar">
+        <span>库存总数:</span>
+        <span class="highlight" id="total-package">0</span>包
+        <span class="highlight" id="total-num">0</span>块
+        <span class="highlight" id="total-capacity">0.00</span>立方
+        <span class="highlight" id="total-price">0.00</span>元
+      </div>
+
+      <div class="layui-form-item search-row">
+        <div class="layui-inline">
+          <div class="layui-input-inline" style="width: 320px;">
+            <input type="text" name="keyword" placeholder="搜索树种、编号、规格..." autocomplete="off" class="layui-input">
+          </div>
+        </div>
+        <div class="layui-inline">
+          <button class="layui-btn btn-orange" lay-submit lay-filter="searchBtn">
+            <i class="layui-icon layui-icon-search"></i> 搜索
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <table id="inventoryTable" lay-filter="inventoryTable"></table>
+  </div>
+</div>
+
+<script type="text/html" id="topToolbar">
+  <div class="layui-btn-container">
+    <button class="layui-btn layui-btn-sm btn-orange" lay-event="addStock">
+      <i class="layui-icon layui-icon-add-1"></i> 新增入库
+    </button>
+    <button class="layui-btn layui-btn-sm layui-btn-danger" lay-event="clearAll">
+      <i class="layui-icon layui-icon-delete"></i> 清空数据
+    </button>
+  </div>
+</script>
+
+<script type="text/html" id="rowToolbar">
+  <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="outStock">快捷出库</a>
+  <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
+</script>
+
+<div id="addStockFormLayer" style="display:none; padding: 20px 30px 0 0;">
+  <form class="layui-form" lay-filter="addStockFormFilter">
+    <div class="layui-form-item">
+      <label class="layui-form-label">货种</label>
+      <div class="layui-input-block">
+        <select name="cargoType" lay-verify="required">
+          <option value="板材">板材</option>
+          <option value="原木">原木</option>
+        </select>
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">树种</label>
+      <div class="layui-input-block">
+        <select name="stuffname" lay-verify="required" lay-search>
+          <option value="">请选择树种</option>
+          <option value="樟子松">樟子松</option>
+          <option value="落叶松">落叶松</option>
+          <option value="辐射松">辐射松</option>
+          <option value="白松">白松</option>
+          <option value="红松">红松</option>
+        </select>
+      </div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">长度</label>
+      <div class="layui-input-inline">
+        <input type="number" step="0.1" name="len" lay-verify="required" placeholder="请输入长度" class="layui-input">
+      </div>
+      <div class="layui-form-mid layui-word-aux">米</div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">厚度</label>
+      <div class="layui-input-inline">
+        <input type="number" name="thickness" lay-verify="required" placeholder="请输入厚度" class="layui-input">
+      </div>
+      <div class="layui-form-mid layui-word-aux">毫米</div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">宽度</label>
+      <div class="layui-input-inline">
+        <input type="number" name="width" id="widthInput" lay-verify="required" placeholder="请输入宽度" class="layui-input">
+      </div>
+      <div class="layui-input-inline" style="width: auto;">
+        <input type="checkbox" name="isNaturalWidth" title="设为自然宽" lay-filter="naturalWidth">
+      </div>
+      <div class="layui-form-mid layui-word-aux">毫米</div>
+    </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">备注</label>
+      <div class="layui-input-block">
+        <textarea name="remark" placeholder="请输入备注信息（选填）" class="layui-textarea"></textarea>
+      </div>
+    </div>
+
+    <fieldset class="layui-elem-field">
+      <legend>初始库存设置</legend>
+      <div class="layui-field-box">
+        <div class="layui-form-item" style="margin-bottom: 0;">
+          <div class="layui-inline">
+            <label class="layui-form-label" style="width: 40px;">包数</label>
+            <div class="layui-input-inline" style="width: 80px;">
+              <input type="number" name="packagenum" value="1" lay-verify="required" class="layui-input">
+            </div>
+          </div>
+          <div class="layui-inline">
+            <label class="layui-form-label" style="width: 70px;">数量(块)</label>
+            <div class="layui-input-inline" style="width: 80px;">
+              <input type="number" name="num" lay-verify="required" class="layui-input">
+            </div>
+          </div>
+          <div class="layui-inline">
+            <label class="layui-form-label" style="width: 80px;">方数(立方)</label>
+            <div class="layui-input-inline" style="width: 80px;">
+              <input type="number" step="0.01" name="capacity" lay-verify="required" class="layui-input">
+            </div>
+          </div>
+          <div class="layui-inline">
+            <label class="layui-form-label" style="width: 90px;">单价(元/方)</label>
+            <div class="layui-input-inline" style="width: 80px;">
+              <input type="number" step="0.01" name="unitPrice" lay-verify="required" class="layui-input">
+            </div>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="layui-form-item" style="text-align: center; margin-top: 25px;">
+      <button class="layui-btn btn-orange" lay-submit lay-filter="saveStockSubmit">保存并入库</button>
+      <button type="reset" class="layui-btn layui-btn-primary">清空重填</button>
+    </div>
+  </form>
+</div>
+
+<script src="https://unpkg.com/layui@2.9.0/dist/layui.js"></script>
+<script>
+layui.use(['table', 'form', 'jquery', 'layer'], function(){
+  var table = layui.table;
+  var form = layui.form;
+  var $ = layui.jquery;
+  var layer = layui.layer;
+
+  // 1. 数据库引擎 (LocalStorage)
+  var DB_KEY = 'wood_inventory_db';
+  
+  function getLocalData() {
+    var data = localStorage.getItem(DB_KEY);
+    if (data) {
+      return JSON.parse(data);
+    } else {
+      // 默认给两条测试数据
+      var defaultData = [
+        {id: 1, specid: 'SP-1001', stuffname: '辐射松', len: '4.0', spec: '15*90', packagenum: 12, num: 120, capacity: 6.48, price: 8500},
+        {id: 2, specid: 'SP-1002', stuffname: '樟子松', len: '3.0', spec: '20*自然宽', packagenum: 5, num: 50, capacity: 3.00, price: 4200}
+      ];
+      saveLocalData(defaultData);
+      return defaultData;
+    }
+  }
+
+  function saveLocalData(data) {
+    localStorage.setItem(DB_KEY, JSON.stringify(data));
+  }
+
+  var currentData = getLocalData(); // 初始化当前数据源
+
+  // 2. 渲染主表格
+  function renderTable(dataToRender) {
+    table.render({
+      elem: '#inventoryTable',
+      data: dataToRender,
+      toolbar: '#topToolbar',
+      page: true,
+      limit: 10,
+      height: 'full-180',
+      cols: [[
+        {type: 'numbers', title: '序号'},
+        {field: 'specid', title: '商品编号', sort: true, width: 120},
+        {field: 'stuffname', title: '树种', width: 100},
+        {field: 'len', title: '长度(m)', width: 90},
+        {field: 'spec', title: '规格(mm)', width: 130},
+        {field: 'packagenum', title: '包数', sort: true, width: 80},
+        {field: 'num', title: '块数', sort: true, width: 80},
+        {field: 'capacity', title: '方数(m³)', sort: true, width: 100},
+        {field: 'price', title: '总价(元)', sort: true, width: 100},
+        {title: '操作', toolbar: '#rowToolbar', width: 150, fixed: 'right'}
+      ]]
+    });
+    updateStats(dataToRender);
+  }
+
+  // 3. 计算顶部统计数据
+  function updateStats(data) {
+    var pkgs = 0, nums = 0, caps = 0, prices = 0;
+    layui.each(data, function(index, item){
+      pkgs += parseInt(item.packagenum || 0);
+      nums += parseInt(item.num || 0);
+      caps += parseFloat(item.capacity || 0);
+      prices += parseFloat(item.price || 0);
+    });
+    $('#total-package').text(pkgs);
+    $('#total-num').text(nums);
+    $('#total-capacity').text(caps.toFixed(2));
+    $('#total-price').text(prices.toFixed(2));
+  }
+
+  // 初始化渲染
+  renderTable(currentData);
+
+  // 4. 监听顶部搜索
+  form.on('submit(searchBtn)', function(data){
+    var keyword = data.field.keyword.trim();
+    var result = currentData.filter(function(item){
+      return item.stuffname.includes(keyword) || 
+             item.specid.includes(keyword) || 
+             item.spec.includes(keyword);
+    });
+    renderTable(result);
+    return false;
+  });
+
+  // 5. 监听“设为自然宽”复选框
+  form.on('checkbox(naturalWidth)', function(data){
+    var widthInput = $('#widthInput');
+    if(data.elem.checked){
+      widthInput.val(''); // 清空原内容
+      widthInput.prop('disabled', true); // 禁用输入
+      widthInput.removeAttr('lay-verify'); // 移除必填校验
+      widthInput.addClass('layui-disabled');
+    } else {
+      widthInput.prop('disabled', false); // 恢复输入
+      widthInput.attr('lay-verify', 'required'); // 恢复必填校验
+      widthInput.removeClass('layui-disabled');
+    }
+  });
+
+  // 6. 监听表格顶部工具栏 (新增入库 / 清空数据)
+  table.on('toolbar(inventoryTable)', function(obj){
+    if(obj.event === 'addStock'){
+      // 弹出入库表单
+      layer.open({
+        type: 1,
+        title: '新增规格及入库',
+        area: ['850px', '90%'], // 弹窗宽高
+        content: $('#addStockFormLayer'),
+        success: function(layero, index){
+          // 打开前重置表单状态
+          $('#addStockFormLayer form')[0].reset();
+          $('#widthInput').prop('disabled', false).attr('lay-verify', 'required').removeClass('layui-disabled');
+          form.render(); // 重新渲染 checkbox 和 select
+        }
+      });
+    } else if(obj.event === 'clearAll'){
+      layer.confirm('确定要清空所有本地库存数据吗？清空后无法恢复！', {icon: 3, title:'警告'}, function(index){
+        currentData = [];
+        saveLocalData(currentData);
+        renderTable(currentData);
+        layer.close(index);
+        layer.msg('数据已清空');
+      });
+    }
+  });
+
+  // 7. 监听入库表单提交
+  form.on('submit(saveStockSubmit)', function(data){
+    var field = data.field;
+    
+    // 组装规格
+    var spec = '';
+    if(field.isNaturalWidth === 'on'){
+      spec = field.thickness + '*自然宽';
+    } else {
+      spec = field.thickness + '*' + field.width;
+    }
+
+    // 计算总价
+    var totalPrice = parseFloat(field.capacity) * parseFloat(field.unitPrice);
+
+    // 生成新数据
+    var newItem = {
+      id: new Date().getTime(),
+      specid: 'SP-' + Math.floor(1000 + Math.random() * 9000), // 随机编号
+      stuffname: field.stuffname,
+      len: parseFloat(field.len).toFixed(1),
+      spec: spec,
+      packagenum: parseInt(field.packagenum),
+      num: parseInt(field.num),
+      capacity: parseFloat(field.capacity).toFixed(2),
+      price: totalPrice.toFixed(2)
+    };
+
+    currentData.unshift(newItem); // 插入到数组开头
+    saveLocalData(currentData);   // 保存到本地
+    renderTable(currentData);     // 刷新表格
+    
+    layer.closeAll('page'); // 关闭弹窗
+    layer.msg('入库成功！');
+    return false; // 阻止表单默认提交行为
+  });
+
+  // 8. 监听行操作栏 (出库 / 删除)
+  table.on('tool(inventoryTable)', function(obj){
+    var rowData = obj.data;
+    
+    if(obj.event === 'del'){
+      layer.confirm('确认删除该批次木材吗？', function(index){
+        currentData = currentData.filter(item => item.id !== rowData.id);
+        saveLocalData(currentData);
+        obj.del(); // 移除前端 DOM
+        updateStats(currentData); // 更新顶部统计
+        layer.close(index);
+      });
+    } else if(obj.event === 'outStock'){
+      layer.prompt({
+        title: '出库操作：请输入出库包数 (当前库存: '+rowData.packagenum+'包)', 
+        formType: 0
+      }, function(value, index){
+        var outNum = parseInt(value);
+        if(!isNaN(outNum) && outNum > 0 && outNum <= rowData.packagenum){
+          var targetIndex = currentData.findIndex(item => item.id === rowData.id);
+          currentData[targetIndex].packagenum -= outNum;
+          
+          saveLocalData(currentData);
+          renderTable(currentData);
+          layer.close(index);
+          layer.msg('成功出库 ' + outNum + ' 包！');
+        } else {
+          layer.msg('输入无效，或超出了当前库存量！', {icon: 5});
+        }
+      });
+    }
+  });
+
+});
+</script>
+</body>
+</html>
