@@ -77,18 +77,16 @@
     .bottom-stats { display: flex; justify-content: space-between; padding: 12px 15px; font-size: 13px; color: var(--text-sub); background: var(--bg-color); }
     .bottom-stats b { color: var(--text-main); font-size: 15px; }
 
-    /* ================= 规格商品添加卡片 ================= */
     .add-goods-calc-card { background: #f9f9f9; margin: 15px; padding: 15px; border-radius: 8px; box-shadow: inset 0 0 5px rgba(0,0,0,0.02); }
     .calc-row { display: flex; align-items: center; margin-bottom: 15px; font-size: 14px;}
     .calc-row .lbl { width: 60px; color: var(--text-main); }
     .calc-row input { background: #fff; border: 1px solid #eee; height: 36px; border-radius: 4px; padding: 0 10px; flex: 1; }
     .calc-row .unit { margin-left: 10px; color: var(--text-main); font-weight: bold; width: 45px;}
     .calc-row .val { flex: 1; background: #fff; height: 36px; line-height: 36px; padding: 0 10px; border-radius: 4px; border: 1px solid #eee; color: #d32f2f; font-weight: bold;}
-    
     .btn-orange-round { background-color: var(--orange-btn); color: #fff; width: 120px; height: 40px; border-radius: 20px; display: flex; justify-content: center; align-items: center; margin: 20px auto 5px; font-weight: bold;}
     
     /* ================= 检尺计算器专属样式 ================= */
-    .calc-header { height: 180px; background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #999; font-size: 18px; border-bottom: 10px solid var(--bg-color); }
+    .calc-header { height: 160px; background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #999; font-size: 18px; border-bottom: 10px solid var(--bg-color); }
     .calc-grid { background: #fff; display: flex; flex-wrap: wrap; }
     .calc-cell { width: 50%; display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #f5f5f5; }
     .calc-cell:nth-child(odd) { border-right: 1px solid #f5f5f5; }
@@ -104,7 +102,6 @@
     .calc-action-btn { width: 100%; height: 50px; background: var(--primary-color); color: #fff; display: flex; justify-content: center; align-items: center; font-size: 16px; border-radius: 4px; cursor: pointer;}
     .jc-result-display { padding: 15px; text-align: center; background: #fff; color: #d32f2f; font-weight: bold; font-size: 18px; border-top: 10px solid var(--bg-color); }
 
-    /* ================= 选中商品列表 ================= */
     .selected-goods-list { padding: 0 15px; background: #fff; }
     .selected-item { border-bottom: 1px dashed #eee; padding: 10px 0; font-size: 14px;}
     .selected-item:last-child { border-bottom: none; }
@@ -162,75 +159,20 @@
   <div id="page-inbound-select" class="page">
     <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div>选择入库方式</div>
     <div class="select-page-content">
-      <button class="btn-primary" onclick="startOrder('inbound', 'calc')">按检尺入库</button>
-      <button class="btn-primary" onclick="startOrder('inbound', 'spec')">按规格入库</button>
+      <button class="btn-primary" onclick="openCalculator('inbound')">按检尺入库</button>
+      <button class="btn-primary" onclick="startOrderForm('inbound')">按规格入库</button>
     </div>
   </div>
   <div id="page-outbound-select" class="page">
     <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div>选择出库方式</div>
     <div class="select-page-content">
-      <button class="btn-primary" onclick="startOrder('outbound', 'calc')">按检尺出库</button>
-      <button class="btn-primary" onclick="startOrder('outbound', 'spec')">按规格出库</button>
+      <button class="btn-primary" onclick="openCalculator('outbound')">按检尺出库</button>
+      <button class="btn-primary" onclick="startOrderForm('outbound')">按规格出库</button>
     </div>
-  </div>
-
-  <div id="page-order-form" class="page">
-    <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div><span id="order-form-title">单据</span></div>
-    
-    <div class="form-list">
-      <div class="form-item"><div class="label">仓库<span>*</span></div><input type="text" value="初始库房" readonly></div>
-      <div class="form-item"><div class="label">客户</div><input type="text" placeholder="请选择客户"></div>
-      <div class="form-item"><div class="label">处理时间</div><input type="text" id="order-date" readonly style="font-weight: bold;"></div>
-      <div class="form-item"><div class="label">备注</div><input type="text" placeholder="请输入备注"></div>
-    </div>
-    
-    <div class="upload-box">
-      <div>单据图片</div>
-      <div class="upload-btn"><i class="layui-icon layui-icon-picture" style="font-size: 26px;"></i><span>添加图片</span></div>
-    </div>
-
-    <div class="selected-goods-list" id="order-goods-container"></div>
-
-    <div class="select-goods-btn" onclick="openGoodsSelector()">
-      <div class="dot"></div>选择商品
-    </div>
-
-    <div class="bottom-submit-bar">
-      <div class="bottom-stats">
-        <span>总方数: <b id="order-sum-vol">0.0000方</b></span>
-        <span>总价: <b id="order-sum-price">¥ 0.00</b></span>
-      </div>
-      <button class="btn-primary" style="border-radius: 0; height: 55px;" id="btn-submit-order" onclick="submitOrder()">确认提交</button>
-    </div>
-  </div>
-
-  <div id="page-add-goods" class="page">
-    <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div>按规格添加</div>
-    <div class="form-list">
-      <div class="form-item"><div class="label">树种<span>*</span></div>
-        <select id="ag-tree"><option value="樟子松">樟子松</option><option value="落叶松">落叶松</option><option value="辐射松">辐射松</option><option value="白松">白松</option></select>
-      </div>
-      <div class="form-item"><div class="label">长度<span>*</span></div><input type="number" id="ag-len" placeholder="长度" oninput="calcAddGoods()">米</div>
-      <div class="form-item"><div class="label">厚度<span>*</span></div><input type="number" id="ag-thi" placeholder="厚度" oninput="calcAddGoods()">毫米</div>
-      <div class="form-item">
-        <div class="label">宽度<span>*</span></div>
-        <input type="number" id="ag-wid" placeholder="宽度" oninput="calcAddGoods()">
-        <div class="natural-width-btn" id="btn-ag-wid" onclick="toggleNatWidth('ag')">设为自然宽</div>
-      </div>
-    </div>
-    <div class="add-goods-calc-card">
-      <div class="calc-row"><div class="lbl">包数:</div><input type="number" id="ag-pkg" value="1" oninput="calcAddGoods()"></div>
-      <div class="calc-row"><div class="lbl">每包:</div><input type="number" id="ag-pcs" placeholder="数量" oninput="calcAddGoods()"><div class="unit">块</div></div>
-      <div class="calc-row"><div class="lbl">单价:</div><input type="number" id="ag-price" placeholder="单价" oninput="calcAddGoods()"><div class="unit">元/方</div></div>
-      <div class="calc-row"><div class="lbl">总方数:</div><input type="number" id="ag-vol-input" class="val" value="0.000" oninput="manualVolEdit('ag')"><div class="unit" style="color:red">方</div></div>
-      <div class="calc-row"><div class="lbl">总价:</div><div class="val" id="ag-total-price">¥ 0.00</div><div class="unit" style="color:red">¥</div></div>
-      <div class="btn-orange-round" onclick="saveCurrentGood('spec')">新增规格</div>
-    </div>
-    <div class="bottom-submit-bar"><button class="btn-primary" style="border-radius: 0; height: 55px;" onclick="goBack(); renderOrderGoods();">确认返回表单</button></div>
   </div>
 
   <div id="page-calculator" class="page">
-    <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div>库存材积计算器</div>
+    <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div><span id="calc-title">库存材积计算器</span></div>
     <div class="calc-header"><span>木材人</span><div>库存材积计算器</div></div>
     
     <div class="calc-grid">
@@ -266,13 +208,46 @@
     <div class="jc-result-display" id="jc-res-display">
       计算结果待生成...
     </div>
-    <div style="padding: 15px; text-align: center; color: var(--text-sub); font-size: 12px; border-top: 1px solid #f5f5f5; background: #fff;">
-      * 自然宽模式下，请先点击【计算】然后在上方结果区手动修改方数。
-    </div>
 
     <div class="bottom-submit-bar" style="padding: 15px; background: transparent;">
-      <button class="btn-primary" style="height: 50px;" onclick="submitJc()">保存并提交检尺单</button>
+      <button class="btn-primary" id="btn-submit-jc" style="height: 50px;" onclick="submitJcDirectly()">提交入库检尺单</button>
     </div>
+  </div>
+
+  <div id="page-order-form" class="page">
+    <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div><span id="order-form-title">单据</span></div>
+    <div class="form-list">
+      <div class="form-item"><div class="label">仓库<span>*</span></div><input type="text" value="初始库房" readonly></div>
+      <div class="form-item"><div class="label">处理时间</div><input type="text" id="order-date" readonly style="font-weight: bold;"></div>
+    </div>
+    <div class="selected-goods-list" id="order-goods-container"></div>
+    <div class="select-goods-btn" onclick="navTo('page-add-goods')"><div class="dot"></div>选择商品</div>
+    <div class="bottom-submit-bar">
+      <div class="bottom-stats">
+        <span>总方数: <b id="order-sum-vol">0.0000方</b></span>
+        <span>总价: <b id="order-sum-price">¥ 0.00</b></span>
+      </div>
+      <button class="btn-primary" style="border-radius: 0; height: 55px;" id="btn-submit-order" onclick="submitSpecOrder()">确认提交</button>
+    </div>
+  </div>
+
+  <div id="page-add-goods" class="page">
+    <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div>按规格添加</div>
+    <div class="form-list">
+      <div class="form-item"><div class="label">树种<span>*</span></div><select id="ag-tree"><option value="樟子松">樟子松</option><option value="落叶松">落叶松</option><option value="辐射松">辐射松</option></select></div>
+      <div class="form-item"><div class="label">长度<span>*</span></div><input type="number" id="ag-len" placeholder="长度" oninput="calcAddGoods()">米</div>
+      <div class="form-item"><div class="label">厚度<span>*</span></div><input type="number" id="ag-thi" placeholder="厚度" oninput="calcAddGoods()">毫米</div>
+      <div class="form-item"><div class="label">宽度<span>*</span></div><input type="number" id="ag-wid" placeholder="宽度" oninput="calcAddGoods()"><div class="natural-width-btn" id="btn-ag-wid" onclick="toggleNatWidth('ag')">设为自然宽</div></div>
+    </div>
+    <div class="add-goods-calc-card">
+      <div class="calc-row"><div class="lbl">包数:</div><input type="number" id="ag-pkg" value="1" oninput="calcAddGoods()"></div>
+      <div class="calc-row"><div class="lbl">每包:</div><input type="number" id="ag-pcs" placeholder="数量" oninput="calcAddGoods()"></div>
+      <div class="calc-row"><div class="lbl">单价:</div><input type="number" id="ag-price" placeholder="单价" oninput="calcAddGoods()"></div>
+      <div class="calc-row"><div class="lbl">总方数:</div><input type="number" id="ag-vol-input" class="val" value="0.000" oninput="calcAddGoods()"></div>
+      <div class="calc-row"><div class="lbl">总价:</div><div class="val" id="ag-total-price">¥ 0.00</div></div>
+      <div class="btn-orange-round" onclick="saveCurrentGood()">新增规格</div>
+    </div>
+    <div class="bottom-submit-bar"><button class="btn-primary" style="border-radius: 0; height: 55px;" onclick="goBack(); renderOrderGoods();">确认返回表单</button></div>
   </div>
 
 
@@ -295,61 +270,136 @@
     }
     function getToday() { let d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
 
-    // ---------------- 全局状态引擎 ----------------
     const DB_KEY = 'wood_inventory_db';
-    let currentOrderType = 'inbound'; // 'inbound' | 'outbound'
-    let currentSelectMode = 'spec';   // 'spec' | 'calc'
-    let tempGoods = [];               // 暂存商品池
-    
-    let isNaturalWidAg = false; // 规格表单的自然宽状态
-    let isNaturalWidJc = false; // 检尺计算器的自然宽状态
-    let jcPkgCount = 1;         // 检尺计算器的包数状态
-    let jcVol = 0;              // 检尺计算器的当前方数
+    let currentOrderType = 'inbound'; // 记录当前是入库还是出库
 
-    // ---------------- 流转 1：发起单据 (入/出库 + 检尺/规格) ----------------
-    function startOrder(type, mode) {
+    // =========================================================================
+    // 第一条线：按检尺直接操作库存 (计算器直连)
+    // =========================================================================
+    let isNaturalWidJc = false; 
+    let jcPkgCount = 1;         
+    let jcVol = 0;              
+
+    // 打开计算器并配置模式
+    function openCalculator(type) {
       currentOrderType = type;
-      currentSelectMode = mode;
-      tempGoods = []; // 清空暂存
       
-      let title = (type === 'inbound' ? '入库单' : '出库单');
+      // 动态修改标题和按钮文字
+      document.getElementById('calc-title').innerText = type === 'inbound' ? '入库检尺计算' : '出库检尺计算';
+      document.getElementById('btn-submit-jc').innerText = type === 'inbound' ? '确认检尺并入库' : '确认检尺并出库';
+      document.getElementById('btn-submit-jc').style.backgroundColor = type === 'inbound' ? 'var(--primary-color)' : '#ff4c4c'; // 出库变红
+      
+      // 清空残留数据
+      document.getElementById('jc-len').value = '';
+      document.getElementById('jc-pcs').value = '';
+      document.getElementById('jc-thi').value = '';
+      document.getElementById('jc-wid').value = '';
+      document.getElementById('jc-price').value = '';
+      jcPkgCount = 1; document.getElementById('jc-pkg-txt').innerText = 1;
+      jcVol = 0; document.getElementById('jc-res-display').innerText = '计算结果待生成...';
+      
+      navTo('page-calculator');
+    }
+
+    // 检尺包数加减
+    function adjPkg(val) {
+      jcPkgCount = Math.max(1, jcPkgCount + val);
+      document.getElementById('jc-pkg-txt').innerText = jcPkgCount;
+    }
+    
+    // 执行检尺计算
+    function calcJc() {
+      let len = parseFloat(document.getElementById('jc-len').value) || 0;
+      let thi = parseFloat(document.getElementById('jc-thi').value) || 0;
+      let wid = parseFloat(document.getElementById('jc-wid').value) || 0;
+      let pcs = parseFloat(document.getElementById('jc-pcs').value) || 0;
+      let price = parseFloat(document.getElementById('jc-price').value) || 0;
+      
+      if(!isNaturalWidJc && len && thi && wid && pcs) {
+        jcVol = (len * thi * wid / 1000000) * pcs * jcPkgCount;
+      } else if (isNaturalWidJc) {
+        let inputVol = prompt("自然宽模式，请输入测量的总方数:", "0.0000");
+        if(inputVol) jcVol = parseFloat(inputVol) || 0;
+      }
+      
+      let totalPrice = jcVol * price;
+      document.getElementById('jc-res-display').innerHTML = `体积: <span style="color:#000">${jcVol.toFixed(4)}</span> m³ | 总额: ¥${totalPrice.toFixed(2)}`;
+    }
+
+    // 【核心】提交检尺，直接入库/出库
+    function submitJcDirectly() {
+      let len = document.getElementById('jc-len').value;
+      let thi = document.getElementById('jc-thi').value;
+      let wid = isNaturalWidJc ? '自然宽' : document.getElementById('jc-wid').value;
+      let pcs = parseFloat(document.getElementById('jc-pcs').value) || 0;
+      let price = parseFloat(document.getElementById('jc-price').value) || 0;
+      let tree = document.getElementById('jc-tree').value;
+
+      if(!len || !thi || (!isNaturalWidJc && !wid)) { alert("请输入长宽厚信息！"); return; }
+      if(jcVol <= 0) { alert("请先点击【计算】按钮！"); return; }
+
+      let totalPrice = jcVol * price;
+      let spec = thi + '*' + wid;
+      let db = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+
+      if(currentOrderType === 'inbound') {
+        // 直接存入库存
+        db.unshift({
+          id: new Date().getTime(),
+          specid: 'JC-' + Math.floor(1000 + Math.random() * 9000),
+          tree: tree, spec: spec, len: len,
+          pkg: jcPkgCount, pcs: pcs * jcPkgCount,
+          vol: jcVol.toFixed(4), price: totalPrice.toFixed(2)
+        });
+        alert("检尺入库成功！库存已增加。");
+      } 
+      else {
+        // 从库存中扣减
+        let matched = db.find(inv => inv.tree === tree && inv.spec === spec && parseFloat(inv.len) === parseFloat(len));
+        if(!matched) {
+          alert("出库失败：仓库中没有找到 【"+tree+" "+spec+" 长"+len+"m】 的木材！"); return;
+        }
+        if(matched.pkg < jcPkgCount) {
+          alert("出库失败：库存数量不足，当前仅剩 " + matched.pkg + " 包。"); return;
+        }
+        
+        matched.pkg -= jcPkgCount;
+        matched.pcs -= (pcs * jcPkgCount);
+        matched.vol = (parseFloat(matched.vol) - jcVol).toFixed(4);
+        matched.price = (parseFloat(matched.price) - totalPrice).toFixed(2);
+        
+        // 记录出库统计
+        let todayOut = parseFloat(localStorage.getItem('today_outbound_vol') || 0);
+        localStorage.setItem('today_outbound_vol', (todayOut + jcVol).toFixed(4));
+        alert("检尺出库成功！库存已扣减。");
+      }
+
+      // 清理空包数据并保存
+      db = db.filter(inv => inv.pkg > 0);
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      
+      loadInventory(); 
+      navTo('page-inventory'); // 自动跳到库存页查看结果
+    }
+
+
+    // =========================================================================
+    // 第二条线：按规格走表单流程 (原逻辑保留)
+    // =========================================================================
+    let tempGoods = [];               
+    let isNaturalWidAg = false; 
+
+    function startOrderForm(type) {
+      currentOrderType = type;
+      tempGoods = []; 
+      let title = (type === 'inbound' ? '按规格入库' : '按规格出库');
       document.getElementById('order-form-title').innerText = title;
-      document.getElementById('btn-submit-order').innerText = `创建${title}`;
+      document.getElementById('btn-submit-order').innerText = `确认${type === 'inbound' ? '入库' : '出库'}`;
       document.getElementById('order-date').value = getToday();
-      
       renderOrderGoods();
       navTo('page-order-form');
     }
 
-    // ---------------- 流转 2：从单据跳往选择商品 ----------------
-    function openGoodsSelector() {
-      if(currentSelectMode === 'calc') {
-        // 重置检尺器
-        document.getElementById('jc-len').value = '';
-        document.getElementById('jc-pcs').value = '';
-        document.getElementById('jc-thi').value = '';
-        document.getElementById('jc-wid').value = '';
-        document.getElementById('jc-price').value = '';
-        jcPkgCount = 1; document.getElementById('jc-pkg-txt').innerText = 1;
-        jcVol = 0; document.getElementById('jc-res-display').innerText = '计算结果待生成...';
-        if(isNaturalWidJc) toggleNatWidth('jc'); // 恢复正常
-        navTo('page-calculator');
-      } else {
-        // 重置规格表单
-        document.getElementById('ag-len').value = '';
-        document.getElementById('ag-thi').value = '';
-        document.getElementById('ag-wid').value = '';
-        document.getElementById('ag-pkg').value = '1';
-        document.getElementById('ag-pcs').value = '';
-        document.getElementById('ag-price').value = '';
-        document.getElementById('ag-vol-input').value = '0.000';
-        document.getElementById('ag-total-price').innerText = '¥ 0.00';
-        if(isNaturalWidAg) toggleNatWidth('ag'); // 恢复正常
-        navTo('page-add-goods');
-      }
-    }
-
-    // 自然宽切换 (兼容两个页面)
     function toggleNatWidth(source) {
       if(source === 'ag') {
         isNaturalWidAg = !isNaturalWidAg;
@@ -365,7 +415,6 @@
       }
     }
 
-    // ---------------- 流转 3.1：【规格表单】计算与保存 ----------------
     function calcAddGoods() {
       let len = parseFloat(document.getElementById('ag-len').value) || 0;
       let thi = parseFloat(document.getElementById('ag-thi').value) || 0;
@@ -374,173 +423,72 @@
       let pcs = parseFloat(document.getElementById('ag-pcs').value) || 0;
       let price = parseFloat(document.getElementById('ag-price').value) || 0;
 
-      let vol = 0;
-      if(!isNaturalWidAg && len && thi && wid && pcs) {
-        vol = (len * thi * wid / 1000000) * pcs * pkg;
-        document.getElementById('ag-vol-input').value = vol.toFixed(4);
-      } else {
-        vol = parseFloat(document.getElementById('ag-vol-input').value) || 0;
-      }
+      let vol = (!isNaturalWidAg && len && thi && wid && pcs) ? (len * thi * wid / 1000000) * pcs * pkg : (parseFloat(document.getElementById('ag-vol-input').value) || 0);
+      
+      document.getElementById('ag-vol-input').value = vol.toFixed(4);
       document.getElementById('ag-total-price').innerText = '¥ ' + (vol * price).toFixed(2);
     }
-    function manualVolEdit(source) {
-       calcAddGoods(); 
-    }
 
-    // ---------------- 流转 3.2：【检尺计算器】计算与保存 ----------------
-    function adjPkg(val) {
-      jcPkgCount += val;
-      if(jcPkgCount < 1) jcPkgCount = 1;
-      document.getElementById('jc-pkg-txt').innerText = jcPkgCount;
-    }
-    
-    function calcJc() {
-      let len = parseFloat(document.getElementById('jc-len').value) || 0;
-      let thi = parseFloat(document.getElementById('jc-thi').value) || 0;
-      let wid = parseFloat(document.getElementById('jc-wid').value) || 0;
-      let pcs = parseFloat(document.getElementById('jc-pcs').value) || 0;
-      let price = parseFloat(document.getElementById('jc-price').value) || 0;
-      
-      if(!isNaturalWidJc && len && thi && wid && pcs) {
-        jcVol = (len * thi * wid / 1000000) * pcs * jcPkgCount;
-      } else if (isNaturalWidJc) {
-        // 如果是自然宽，弹窗让用户直接录入这一批的总方数
-        let inputVol = prompt("自然宽模式下，请输入这批木材的总方数:", "0.0000");
-        if(inputVol) jcVol = parseFloat(inputVol) || 0;
-      }
-      let totalPrice = jcVol * price;
-      document.getElementById('jc-res-display').innerHTML = `体积: <span style="color:#000">${jcVol.toFixed(4)}</span> m³ | 总额: ¥${totalPrice.toFixed(2)}`;
-    }
+    function saveCurrentGood() {
+      let len = document.getElementById('ag-len').value;
+      let thi = document.getElementById('ag-thi').value;
+      let wid = isNaturalWidAg ? '自然宽' : document.getElementById('ag-wid').value;
+      if(!len || !thi || (!isNaturalWidAg && !wid)) { alert("请完善规格信息"); return; }
 
-    function submitJc() {
-      let len = document.getElementById('jc-len').value;
-      let thi = document.getElementById('jc-thi').value;
-      let wid = isNaturalWidJc ? '自然宽' : document.getElementById('jc-wid').value;
-      let pcs = parseFloat(document.getElementById('jc-pcs').value) || 0;
-      let price = parseFloat(document.getElementById('jc-price').value) || 0;
+      let pkg = parseInt(document.getElementById('ag-pkg').value) || 1;
+      let pcs = parseInt(document.getElementById('ag-pcs').value) || 0;
+      let vol = parseFloat(document.getElementById('ag-vol-input').value) || 0;
+      let price = parseFloat(document.getElementById('ag-price').value) || 0;
 
-      if(!len || !thi || (!isNaturalWidJc && !wid)) {
-        alert("请输入长宽高以完成检尺！"); return;
-      }
-      if(jcVol === 0) {
-        alert("请先点击【计算】按钮得出体积！"); return;
-      }
-
-      let good = {
+      tempGoods.push({
         id: new Date().getTime(),
-        specid: 'JC-' + Math.floor(1000 + Math.random() * 9000),
-        tree: document.getElementById('jc-tree').value,
+        specid: 'SP-' + Math.floor(1000 + Math.random() * 9000),
+        tree: document.getElementById('ag-tree').value,
         spec: thi + '*' + wid,
-        len: len,
-        pkg: jcPkgCount,
-        pcs: pcs * jcPkgCount,
-        vol: jcVol.toFixed(4),
-        price: (jcVol * price).toFixed(2),
-        brand: '检尺件'
-      };
-      
-      tempGoods.push(good);
-      alert("检尺结果已加入单据！");
-      goBack();
-      renderOrderGoods();
+        len: len, pkg: pkg, pcs: pcs * pkg, vol: vol.toFixed(4), price: (vol * price).toFixed(2)
+      });
+      alert("规格已暂存！");
     }
 
-    // 通用的商品保存入池逻辑 (针对规格添加)
-    function saveCurrentGood(type) {
-      if(type === 'spec') {
-        let len = document.getElementById('ag-len').value;
-        let thi = document.getElementById('ag-thi').value;
-        let wid = isNaturalWidAg ? '自然宽' : document.getElementById('ag-wid').value;
-        if(!len || !thi || (!isNaturalWidAg && !wid)) { alert("请完善规格信息"); return; }
-
-        let pkg = parseInt(document.getElementById('ag-pkg').value) || 1;
-        let pcs = parseInt(document.getElementById('ag-pcs').value) || 0;
-        let vol = parseFloat(document.getElementById('ag-vol-input').value) || 0;
-        let price = parseFloat(document.getElementById('ag-price').value) || 0;
-
-        tempGoods.push({
-          id: new Date().getTime(),
-          specid: 'SP-' + Math.floor(1000 + Math.random() * 9000),
-          tree: document.getElementById('ag-tree').value,
-          spec: thi + '*' + wid,
-          len: len,
-          pkg: pkg,
-          pcs: pcs * pkg,
-          vol: vol.toFixed(4),
-          price: (vol * price).toFixed(2),
-          brand: ''
-        });
-        alert("已新增！");
-        // 清空方便继续录入
-        document.getElementById('ag-pkg').value = '1';
-        document.getElementById('ag-pcs').value = '';
-        document.getElementById('ag-vol-input').value = '0.000';
-        calcAddGoods();
-      }
-    }
-
-    // ---------------- 流转 4：在表单展示与最终提交流转 ----------------
     function renderOrderGoods() {
       let container = document.getElementById('order-goods-container');
       let sumVol = 0, sumPrice = 0;
-      
       container.innerHTML = '';
       tempGoods.forEach(item => {
         sumVol += parseFloat(item.vol); sumPrice += parseFloat(item.price);
-        container.innerHTML += `
-          <div class="selected-item">
-            <div class="t1"><span>${item.tree} | ${item.spec} | 长${item.len}m</span> <span style="color:#d32f2f">${currentOrderType==='outbound'?'-':'+'} ¥${item.price}</span></div>
-            <div class="t2">${item.pkg}包 | 共${item.pcs}块 | ${item.vol}立方</div>
-          </div>
-        `;
+        container.innerHTML += `<div class="selected-item"><div class="t1"><span>${item.tree} | ${item.spec} | 长${item.len}m</span> <span style="color:#d32f2f">¥${item.price}</span></div><div class="t2">${item.pkg}包 | 共${item.pcs}块 | ${item.vol}立方</div></div>`;
       });
       document.getElementById('order-sum-vol').innerText = sumVol.toFixed(4) + '方';
       document.getElementById('order-sum-price').innerText = '¥ ' + sumPrice.toFixed(2);
     }
 
-    function submitOrder() {
-      if(tempGoods.length === 0) { alert("没有添加任何商品，无法创建单据！"); return; }
-      
+    function submitSpecOrder() {
+      if(tempGoods.length === 0) { alert("未添加商品！"); return; }
       let db = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
-      let totalOutVol = 0;
-
+      
       if(currentOrderType === 'inbound') {
-        // 入库：直接将新商品插入到头部
         db = tempGoods.concat(db);
-        alert("入库单创建成功！已新增库存。");
+        alert("规格入库成功！");
       } else {
-        // 出库：匹配并智能扣减库存
         tempGoods.forEach(outItem => {
-          // 寻找树种、规格、长度完全一致的库存
           let matched = db.find(inv => inv.tree === outItem.tree && inv.spec === outItem.spec && parseFloat(inv.len) === parseFloat(outItem.len));
           if(matched) {
             matched.pkg = Math.max(0, matched.pkg - outItem.pkg);
             matched.pcs = Math.max(0, matched.pcs - outItem.pcs);
             matched.vol = Math.max(0, (parseFloat(matched.vol) - parseFloat(outItem.vol))).toFixed(4);
             matched.price = Math.max(0, (parseFloat(matched.price) - parseFloat(outItem.price))).toFixed(2);
-            totalOutVol += parseFloat(outItem.vol);
-          } else {
-            console.log("未找到完全匹配的库存项", outItem);
           }
         });
-        
-        // 自动清理包数为0的空库存
         db = db.filter(inv => inv.pkg > 0);
-        
-        // 记录今日出库量 (保存到 localStorage 模拟数据持久化)
-        let todayOut = parseFloat(localStorage.getItem('today_outbound_vol') || 0);
-        localStorage.setItem('today_outbound_vol', (todayOut + totalOutVol).toFixed(4));
-        
-        alert("出库单创建成功！已自动扣减对应库存。");
+        alert("规格出库成功！");
       }
-
       localStorage.setItem(DB_KEY, JSON.stringify(db));
-      tempGoods = [];
-      loadInventory(); 
-      navTo('page-inventory'); 
+      tempGoods = []; loadInventory(); navTo('page-inventory'); 
     }
 
-    // ---------------- 流转 5：首页与库存列表渲染 ----------------
+    // =========================================================================
+    // 首页与库存展示
+    // =========================================================================
     function loadInventory() {
       let db = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
       let container = document.getElementById('inventory-list-container');
