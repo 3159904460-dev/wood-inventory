@@ -2,45 +2,64 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>木材人库存后台管理系统 - 完整单机版</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>库存管理 - 移动版</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, viewport-fit=cover">
   <link href="https://unpkg.com/layui@2.9.0/dist/css/layui.css" rel="stylesheet">
   <style>
-    body { background-color: #f2f2f2; padding: 15px; }
-    .layui-card { padding: 15px; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(0,0,0,.05); }
-    .stats-bar { background: #F7F7F7; border: 1px solid #dedede; padding: 10px 15px; margin-bottom: 15px; font-size: 14px; border-radius: 2px; }
-    .stats-bar .highlight { font-size: 20px; font-weight: 600; color: #F30101; margin: 0 5px; }
-    .search-row .layui-inline { margin-bottom: 10px; }
+    body { background-color: #f0f2f5; padding: 10px; padding-bottom: 30px; }
+    .layui-card { padding: 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.04); margin-bottom: 10px; }
+    
+    /* 解决 iOS 点击输入框自动放大页面的问题 */
+    input, select, textarea { font-size: 16px !important; }
+
+    /* 移动端 2x2 数据看板 */
+    .stats-grid { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .stat-box { flex: 0 0 calc(50% - 4px); background: #f8f9fa; border-radius: 6px; padding: 12px 0; text-align: center; border: 1px solid #eee; }
+    .stat-box .title { font-size: 12px; color: #666; }
+    .stat-box .highlight { display: block; font-size: 18px; font-weight: 600; color: #FE6A3C; margin-top: 4px; }
+
+    /* 移动端搜索栏全宽显示 */
+    .search-row .layui-inline { display: block; width: 100%; margin: 0 0 10px 0; }
+    .search-row .layui-input-inline { width: 100%; display: block; }
+    .search-row .layui-btn { width: 100%; border-radius: 6px; }
+
+    /* 移动端表单优化 */
+    #addStockFormLayer { padding: 15px 15px 30px 0 !important; }
+    .layui-form-label { width: 70px; padding: 9px 10px; text-align: right; }
+    .layui-input-block { margin-left: 90px; }
+    .mobile-flex-row { display: flex; align-items: center; gap: 10px; }
+    .mobile-flex-row .layui-input { flex: 1; }
+    
+    /* 移动端初始库存上下排列 */
+    .mobile-stock-group .layui-inline { display: flex; align-items: center; margin-bottom: 12px; width: 100%; margin-right: 0; }
+    .mobile-stock-group .layui-form-label { width: 90px; text-align: left; padding-left: 15px; }
+    .mobile-stock-group .layui-input-inline { flex: 1; margin: 0; }
+    
     .btn-orange { background-color: #FE6A3C !important; color: #fff; }
-    /* 调整弹窗内表单的间距 */
-    .layui-elem-field { margin-top: 20px; border-color: #e6e6e6; }
-    .layui-elem-field legend { font-size: 14px; font-weight: bold; color: #666; }
+    .layui-layer-title { font-weight: bold; }
   </style>
 </head>
 <body>
 
-<div class="layui-fluid">
+<div class="layui-fluid" style="padding: 0;">
   <div class="layui-card">
-    <form class="layui-form">
-      <div class="stats-bar">
-        <span>库存总数:</span>
-        <span class="highlight" id="total-package">0</span>包
-        <span class="highlight" id="total-num">0</span>块
-        <span class="highlight" id="total-capacity">0.00</span>立方
-        <span class="highlight" id="total-price">0.00</span>元
-      </div>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="title">库存包数(包)</div><span class="highlight" id="total-package">0</span></div>
+      <div class="stat-box"><div class="title">木材数量(块)</div><span class="highlight" id="total-num">0</span></div>
+      <div class="stat-box"><div class="title">总方数(m³)</div><span class="highlight" id="total-capacity">0.00</span></div>
+      <div class="stat-box"><div class="title">库存总额(元)</div><span class="highlight" id="total-price">0.00</span></div>
+    </div>
 
-      <div class="layui-form-item search-row">
-        <div class="layui-inline">
-          <div class="layui-input-inline" style="width: 320px;">
-            <input type="text" name="keyword" placeholder="搜索树种、编号、规格..." autocomplete="off" class="layui-input">
-          </div>
+    <form class="layui-form search-row">
+      <div class="layui-inline">
+        <div class="layui-input-inline">
+          <input type="text" name="keyword" placeholder="搜索树种、编号、规格..." autocomplete="off" class="layui-input">
         </div>
-        <div class="layui-inline">
-          <button class="layui-btn btn-orange" lay-submit lay-filter="searchBtn">
-            <i class="layui-icon layui-icon-search"></i> 搜索
-          </button>
-        </div>
+      </div>
+      <div class="layui-inline">
+        <button class="layui-btn btn-orange" lay-submit lay-filter="searchBtn">
+          <i class="layui-icon layui-icon-search"></i> 搜索库存
+        </button>
       </div>
     </form>
 
@@ -49,22 +68,22 @@
 </div>
 
 <script type="text/html" id="topToolbar">
-  <div class="layui-btn-container">
-    <button class="layui-btn layui-btn-sm btn-orange" lay-event="addStock">
+  <div class="layui-btn-container" style="display: flex; gap: 10px;">
+    <button class="layui-btn layui-btn-sm btn-orange" lay-event="addStock" style="flex:1;">
       <i class="layui-icon layui-icon-add-1"></i> 新增入库
     </button>
-    <button class="layui-btn layui-btn-sm layui-btn-danger" lay-event="clearAll">
-      <i class="layui-icon layui-icon-delete"></i> 清空数据
+    <button class="layui-btn layui-btn-sm layui-btn-primary" lay-event="clearAll" style="flex:1; border-color:#ff4c4c; color:#ff4c4c;">
+      清空
     </button>
   </div>
 </script>
 
 <script type="text/html" id="rowToolbar">
-  <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="outStock">快捷出库</a>
+  <a class="layui-btn layui-btn-xs layui-btn-normal" lay-event="outStock">出库</a>
   <a class="layui-btn layui-btn-danger layui-btn-xs" lay-event="del">删除</a>
 </script>
 
-<div id="addStockFormLayer" style="display:none; padding: 20px 30px 0 0;">
+<div id="addStockFormLayer" style="display:none;">
   <form class="layui-form" lay-filter="addStockFormFilter">
     <div class="layui-form-item">
       <label class="layui-form-label">货种</label>
@@ -88,72 +107,62 @@
         </select>
       </div>
     </div>
+    
     <div class="layui-form-item">
-      <label class="layui-form-label">长度</label>
-      <div class="layui-input-inline">
-        <input type="number" step="0.1" name="len" lay-verify="required" placeholder="请输入长度" class="layui-input">
-      </div>
-      <div class="layui-form-mid layui-word-aux">米</div>
-    </div>
-    <div class="layui-form-item">
-      <label class="layui-form-label">厚度</label>
-      <div class="layui-input-inline">
-        <input type="number" name="thickness" lay-verify="required" placeholder="请输入厚度" class="layui-input">
-      </div>
-      <div class="layui-form-mid layui-word-aux">毫米</div>
-    </div>
-    <div class="layui-form-item">
-      <label class="layui-form-label">宽度</label>
-      <div class="layui-input-inline">
-        <input type="number" name="width" id="widthInput" lay-verify="required" placeholder="请输入宽度" class="layui-input">
-      </div>
-      <div class="layui-input-inline" style="width: auto;">
-        <input type="checkbox" name="isNaturalWidth" title="设为自然宽" lay-filter="naturalWidth">
-      </div>
-      <div class="layui-form-mid layui-word-aux">毫米</div>
-    </div>
-    <div class="layui-form-item">
-      <label class="layui-form-label">备注</label>
+      <label class="layui-form-label">长度(m)</label>
       <div class="layui-input-block">
-        <textarea name="remark" placeholder="请输入备注信息（选填）" class="layui-textarea"></textarea>
+        <input type="number" step="0.1" name="len" lay-verify="required" placeholder="如: 4.0" class="layui-input">
+      </div>
+    </div>
+    
+    <div class="layui-form-item">
+      <label class="layui-form-label">厚度(mm)</label>
+      <div class="layui-input-block">
+        <input type="number" name="thickness" lay-verify="required" placeholder="请输入厚度" class="layui-input">
       </div>
     </div>
 
-    <fieldset class="layui-elem-field">
-      <legend>初始库存设置</legend>
-      <div class="layui-field-box">
-        <div class="layui-form-item" style="margin-bottom: 0;">
-          <div class="layui-inline">
-            <label class="layui-form-label" style="width: 40px;">包数</label>
-            <div class="layui-input-inline" style="width: 80px;">
-              <input type="number" name="packagenum" value="1" lay-verify="required" class="layui-input">
-            </div>
-          </div>
-          <div class="layui-inline">
-            <label class="layui-form-label" style="width: 70px;">数量(块)</label>
-            <div class="layui-input-inline" style="width: 80px;">
-              <input type="number" name="num" lay-verify="required" class="layui-input">
-            </div>
-          </div>
-          <div class="layui-inline">
-            <label class="layui-form-label" style="width: 80px;">方数(立方)</label>
-            <div class="layui-input-inline" style="width: 80px;">
-              <input type="number" step="0.01" name="capacity" lay-verify="required" class="layui-input">
-            </div>
-          </div>
-          <div class="layui-inline">
-            <label class="layui-form-label" style="width: 90px;">单价(元/方)</label>
-            <div class="layui-input-inline" style="width: 80px;">
-              <input type="number" step="0.01" name="unitPrice" lay-verify="required" class="layui-input">
-            </div>
-          </div>
+    <div class="layui-form-item">
+      <label class="layui-form-label">宽度(mm)</label>
+      <div class="layui-input-block mobile-flex-row">
+        <input type="number" name="width" id="widthInput" lay-verify="required" placeholder="输入宽度" class="layui-input">
+        <input type="checkbox" name="isNaturalWidth" title="自然宽" lay-filter="naturalWidth" lay-skin="primary">
+      </div>
+    </div>
+
+    <div class="layui-form-item">
+      <label class="layui-form-label">备注</label>
+      <div class="layui-input-block">
+        <textarea name="remark" placeholder="选填" class="layui-textarea" style="min-height: 60px;"></textarea>
+      </div>
+    </div>
+
+    <fieldset class="layui-elem-field" style="margin: 20px 10px 0 10px; border-color: #ddd;">
+      <legend style="font-size: 14px; color:#FE6A3C;">初始库存录入</legend>
+      <div class="layui-field-box mobile-stock-group" style="padding: 10px 0;">
+        <div class="layui-inline">
+          <label class="layui-form-label">入库包数</label>
+          <div class="layui-input-inline"><input type="number" name="packagenum" value="1" lay-verify="required" class="layui-input"></div>
+        </div>
+        <div class="layui-inline">
+          <label class="layui-form-label">数量(块)</label>
+          <div class="layui-input-inline"><input type="number" name="num" lay-verify="required" class="layui-input"></div>
+        </div>
+        <div class="layui-inline">
+          <label class="layui-form-label">方数(m³)</label>
+          <div class="layui-input-inline"><input type="number" step="0.01" name="capacity" lay-verify="required" class="layui-input"></div>
+        </div>
+        <div class="layui-inline">
+          <label class="layui-form-label">单价(元)</label>
+          <div class="layui-input-inline"><input type="number" step="0.01" name="unitPrice" lay-verify="required" class="layui-input"></div>
         </div>
       </div>
     </fieldset>
 
-    <div class="layui-form-item" style="text-align: center; margin-top: 25px;">
-      <button class="layui-btn btn-orange" lay-submit lay-filter="saveStockSubmit">保存并入库</button>
-      <button type="reset" class="layui-btn layui-btn-primary">清空重填</button>
+    <div class="layui-form-item" style="padding: 20px 15px 0 15px;">
+      <button class="layui-btn btn-orange" lay-submit lay-filter="saveStockSubmit" style="width: 100%; border-radius: 8px; height: 44px; font-size: 16px;">
+        保存并入库
+      </button>
     </div>
   </form>
 </div>
@@ -166,31 +175,19 @@ layui.use(['table', 'form', 'jquery', 'layer'], function(){
   var $ = layui.jquery;
   var layer = layui.layer;
 
-  // 1. 数据库引擎 (LocalStorage)
   var DB_KEY = 'wood_inventory_db';
   
   function getLocalData() {
     var data = localStorage.getItem(DB_KEY);
-    if (data) {
-      return JSON.parse(data);
-    } else {
-      // 默认给两条测试数据
-      var defaultData = [
-        {id: 1, specid: 'SP-1001', stuffname: '辐射松', len: '4.0', spec: '15*90', packagenum: 12, num: 120, capacity: 6.48, price: 8500},
-        {id: 2, specid: 'SP-1002', stuffname: '樟子松', len: '3.0', spec: '20*自然宽', packagenum: 5, num: 50, capacity: 3.00, price: 4200}
-      ];
-      saveLocalData(defaultData);
-      return defaultData;
-    }
+    return data ? JSON.parse(data) : [];
   }
 
   function saveLocalData(data) {
     localStorage.setItem(DB_KEY, JSON.stringify(data));
   }
 
-  var currentData = getLocalData(); // 初始化当前数据源
+  var currentData = getLocalData();
 
-  // 2. 渲染主表格
   function renderTable(dataToRender) {
     table.render({
       elem: '#inventoryTable',
@@ -198,24 +195,24 @@ layui.use(['table', 'form', 'jquery', 'layer'], function(){
       toolbar: '#topToolbar',
       page: true,
       limit: 10,
-      height: 'full-180',
+      // 移动端不限制高度，让页面自身去滚动
       cols: [[
-        {type: 'numbers', title: '序号'},
-        {field: 'specid', title: '商品编号', sort: true, width: 120},
-        {field: 'stuffname', title: '树种', width: 100},
-        {field: 'len', title: '长度(m)', width: 90},
-        {field: 'spec', title: '规格(mm)', width: 130},
-        {field: 'packagenum', title: '包数', sort: true, width: 80},
-        {field: 'num', title: '块数', sort: true, width: 80},
-        {field: 'capacity', title: '方数(m³)', sort: true, width: 100},
-        {field: 'price', title: '总价(元)', sort: true, width: 100},
-        {title: '操作', toolbar: '#rowToolbar', width: 150, fixed: 'right'}
-      ]]
+        // 手机屏幕窄，必须设定每个列的固定宽度，开启原生横向滚动
+        {field: 'specid', title: '编号', width: 90, fixed: 'left'},
+        {field: 'stuffname', title: '树种', width: 80},
+        {field: 'spec', title: '规格(mm)', width: 110},
+        {field: 'len', title: '长(m)', width: 70},
+        {field: 'packagenum', title: '包数', width: 70},
+        {field: 'capacity', title: '方数', width: 80},
+        {field: 'price', title: '总价(元)', width: 90},
+        // 操作列固定在右侧，方便滑动时随时点击
+        {title: '操作', toolbar: '#rowToolbar', width: 110, fixed: 'right'}
+      ]],
+      text: { none: '暂无库存数据，请点击上方新增入库' }
     });
     updateStats(dataToRender);
   }
 
-  // 3. 计算顶部统计数据
   function updateStats(data) {
     var pkgs = 0, nums = 0, caps = 0, prices = 0;
     layui.each(data, function(index, item){
@@ -230,54 +227,48 @@ layui.use(['table', 'form', 'jquery', 'layer'], function(){
     $('#total-price').text(prices.toFixed(2));
   }
 
-  // 初始化渲染
   renderTable(currentData);
 
-  // 4. 监听顶部搜索
   form.on('submit(searchBtn)', function(data){
     var keyword = data.field.keyword.trim();
     var result = currentData.filter(function(item){
-      return item.stuffname.includes(keyword) || 
-             item.specid.includes(keyword) || 
-             item.spec.includes(keyword);
+      return item.stuffname.includes(keyword) || item.specid.includes(keyword) || item.spec.includes(keyword);
     });
     renderTable(result);
     return false;
   });
 
-  // 5. 监听“设为自然宽”复选框
   form.on('checkbox(naturalWidth)', function(data){
     var widthInput = $('#widthInput');
     if(data.elem.checked){
-      widthInput.val(''); // 清空原内容
-      widthInput.prop('disabled', true); // 禁用输入
-      widthInput.removeAttr('lay-verify'); // 移除必填校验
-      widthInput.addClass('layui-disabled');
+      widthInput.val('').prop('disabled', true).removeAttr('lay-verify').addClass('layui-disabled');
     } else {
-      widthInput.prop('disabled', false); // 恢复输入
-      widthInput.attr('lay-verify', 'required'); // 恢复必填校验
-      widthInput.removeClass('layui-disabled');
+      widthInput.prop('disabled', false).attr('lay-verify', 'required').removeClass('layui-disabled');
     }
   });
 
-  // 6. 监听表格顶部工具栏 (新增入库 / 清空数据)
   table.on('toolbar(inventoryTable)', function(obj){
     if(obj.event === 'addStock'){
-      // 弹出入库表单
+      // 移动端专属设置：100% 宽高的全屏弹窗，避免超出屏幕边缘
       layer.open({
         type: 1,
         title: '新增规格及入库',
-        area: ['850px', '90%'], // 弹窗宽高
+        area: ['100%', '100%'], 
+        offset: '0px', 
         content: $('#addStockFormLayer'),
-        success: function(layero, index){
-          // 打开前重置表单状态
+        anim: 2, // 从底部向上滑出的原生动画感
+        success: function(){
           $('#addStockFormLayer form')[0].reset();
           $('#widthInput').prop('disabled', false).attr('lay-verify', 'required').removeClass('layui-disabled');
-          form.render(); // 重新渲染 checkbox 和 select
+          form.render();
         }
       });
     } else if(obj.event === 'clearAll'){
-      layer.confirm('确定要清空所有本地库存数据吗？清空后无法恢复！', {icon: 3, title:'警告'}, function(index){
+      // 移动端原生的底部对话框风格
+      layer.confirm('清空后无法恢复，确定吗？', {
+        icon: 3, title:'警告',
+        btnAlign: 'c'
+      }, function(index){
         currentData = [];
         saveLocalData(currentData);
         renderTable(currentData);
@@ -287,25 +278,14 @@ layui.use(['table', 'form', 'jquery', 'layer'], function(){
     }
   });
 
-  // 7. 监听入库表单提交
   form.on('submit(saveStockSubmit)', function(data){
     var field = data.field;
-    
-    // 组装规格
-    var spec = '';
-    if(field.isNaturalWidth === 'on'){
-      spec = field.thickness + '*自然宽';
-    } else {
-      spec = field.thickness + '*' + field.width;
-    }
-
-    // 计算总价
+    var spec = field.isNaturalWidth === 'on' ? field.thickness + '*自然宽' : field.thickness + '*' + field.width;
     var totalPrice = parseFloat(field.capacity) * parseFloat(field.unitPrice);
 
-    // 生成新数据
     var newItem = {
       id: new Date().getTime(),
-      specid: 'SP-' + Math.floor(1000 + Math.random() * 9000), // 随机编号
+      specid: 'SP-' + Math.floor(1000 + Math.random() * 9000),
       stuffname: field.stuffname,
       len: parseFloat(field.len).toFixed(1),
       spec: spec,
@@ -315,48 +295,45 @@ layui.use(['table', 'form', 'jquery', 'layer'], function(){
       price: totalPrice.toFixed(2)
     };
 
-    currentData.unshift(newItem); // 插入到数组开头
-    saveLocalData(currentData);   // 保存到本地
-    renderTable(currentData);     // 刷新表格
+    currentData.unshift(newItem);
+    saveLocalData(currentData);
+    renderTable(currentData);
     
-    layer.closeAll('page'); // 关闭弹窗
-    layer.msg('入库成功！');
-    return false; // 阻止表单默认提交行为
+    layer.closeAll('page');
+    layer.msg('入库成功');
+    return false;
   });
 
-  // 8. 监听行操作栏 (出库 / 删除)
   table.on('tool(inventoryTable)', function(obj){
     var rowData = obj.data;
-    
     if(obj.event === 'del'){
-      layer.confirm('确认删除该批次木材吗？', function(index){
+      layer.confirm('确认删除该批次？', {btnAlign: 'c'}, function(index){
         currentData = currentData.filter(item => item.id !== rowData.id);
         saveLocalData(currentData);
-        obj.del(); // 移除前端 DOM
-        updateStats(currentData); // 更新顶部统计
+        obj.del();
+        updateStats(currentData);
         layer.close(index);
       });
     } else if(obj.event === 'outStock'){
+      // 移动端友好的出库输入框
       layer.prompt({
-        title: '出库操作：请输入出库包数 (当前库存: '+rowData.packagenum+'包)', 
+        title: '出库操作 (剩余 '+rowData.packagenum+' 包)', 
         formType: 0
       }, function(value, index){
         var outNum = parseInt(value);
         if(!isNaN(outNum) && outNum > 0 && outNum <= rowData.packagenum){
           var targetIndex = currentData.findIndex(item => item.id === rowData.id);
           currentData[targetIndex].packagenum -= outNum;
-          
           saveLocalData(currentData);
           renderTable(currentData);
           layer.close(index);
-          layer.msg('成功出库 ' + outNum + ' 包！');
+          layer.msg('成功出库 ' + outNum + ' 包');
         } else {
-          layer.msg('输入无效，或超出了当前库存量！', {icon: 5});
+          layer.msg('出库数量有误', {icon: 5});
         }
       });
     }
   });
-
 });
 </script>
 </body>
