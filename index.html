@@ -58,7 +58,7 @@
     .inv-card .c-price { color: #d32f2f; font-weight: bold; font-size: 15px; }
     .empty-state { text-align: center; margin-top: 80px; color: #ccc; font-size: 15px; }
 
-    /* ================= 表单与详情页 ================= */
+    /* ================= 表单与详情页 (规格) ================= */
     .form-list { background: #fff; }
     .form-item { display: flex; padding: 16px 15px; border-bottom: 1px solid #f5f5f5; align-items: center; }
     .form-item:last-child { border-bottom: none; }
@@ -66,17 +66,13 @@
     .form-item .label span { color: red; }
     .form-item input, .form-item select { flex: 1; color: var(--text-main); font-weight: 500; width: 100%;}
     .form-item input::placeholder { color: #ccc; font-weight: normal; }
-    
     .upload-box { padding: 15px; background: #fff; border-top: 10px solid var(--bg-color); }
     .upload-btn { width: 80px; height: 80px; border: 1px dashed #ccc; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-sub); margin-top: 10px; background: #fafafa; }
-    
     .select-goods-btn { background: #fff; padding: 15px; text-align: center; color: var(--text-main); font-weight: bold; border-top: 10px solid var(--bg-color); display: flex; justify-content: center; align-items: center; cursor: pointer; }
     .select-goods-btn .dot { width: 20px; height: 20px; background: var(--primary-color); border-radius: 50%; margin-right: 8px; }
-
     .bottom-submit-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--bg-color); padding-bottom: env(safe-area-inset-bottom); z-index: 100; }
     .bottom-stats { display: flex; justify-content: space-between; padding: 12px 15px; font-size: 13px; color: var(--text-sub); background: var(--bg-color); }
     .bottom-stats b { color: var(--text-main); font-size: 15px; }
-
     .add-goods-calc-card { background: #f9f9f9; margin: 15px; padding: 15px; border-radius: 8px; box-shadow: inset 0 0 5px rgba(0,0,0,0.02); }
     .calc-row { display: flex; align-items: center; margin-bottom: 15px; font-size: 14px;}
     .calc-row .lbl { width: 60px; color: var(--text-main); }
@@ -85,8 +81,15 @@
     .calc-row .val { flex: 1; background: #fff; height: 36px; line-height: 36px; padding: 0 10px; border-radius: 4px; border: 1px solid #eee; color: #d32f2f; font-weight: bold;}
     .btn-orange-round { background-color: var(--orange-btn); color: #fff; width: 120px; height: 40px; border-radius: 20px; display: flex; justify-content: center; align-items: center; margin: 20px auto 5px; font-weight: bold;}
     
-    /* ================= 检尺计算器专属样式 ================= */
-    .calc-header { height: 160px; background: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #999; font-size: 18px; border-bottom: 10px solid var(--bg-color); }
+    .selected-goods-list { padding: 0 15px; background: #fff; }
+    .selected-item { border-bottom: 1px dashed #eee; padding: 10px 0; font-size: 14px;}
+    .selected-item:last-child { border-bottom: none; }
+    .selected-item .t1 { font-weight: bold; display: flex; justify-content: space-between; }
+    .selected-item .t2 { color: var(--text-sub); font-size: 12px; margin-top: 4px;}
+    .select-page-content { padding: 30px 20px; }
+    .select-page-content .btn-primary { height: 55px; margin-bottom: 15px; border-radius: 4px; font-weight: 400; }
+
+    /* ================= 检尺计算器全新样式 ================= */
     .calc-grid { background: #fff; display: flex; flex-wrap: wrap; }
     .calc-cell { width: 50%; display: flex; align-items: center; padding: 15px; border-bottom: 1px solid #f5f5f5; }
     .calc-cell:nth-child(odd) { border-right: 1px solid #f5f5f5; }
@@ -100,16 +103,18 @@
     .natural-width-btn { border: 1px solid var(--text-sub); color: var(--text-sub); padding: 4px 8px; border-radius: 4px; font-size: 12px; margin-left: 10px; white-space: nowrap;}
     .natural-width-btn.active { border-color: var(--primary-color); color: var(--primary-color); background: #eef0ff;}
     .calc-action-btn { width: 100%; height: 50px; background: var(--primary-color); color: #fff; display: flex; justify-content: center; align-items: center; font-size: 16px; border-radius: 4px; cursor: pointer;}
-    .jc-result-display { padding: 15px; text-align: center; background: #fff; color: #d32f2f; font-weight: bold; font-size: 18px; border-top: 10px solid var(--bg-color); }
-
-    .selected-goods-list { padding: 0 15px; background: #fff; }
-    .selected-item { border-bottom: 1px dashed #eee; padding: 10px 0; font-size: 14px;}
-    .selected-item:last-child { border-bottom: none; }
-    .selected-item .t1 { font-weight: bold; display: flex; justify-content: space-between; }
-    .selected-item .t2 { color: var(--text-sub); font-size: 12px; margin-top: 4px;}
-
-    .select-page-content { padding: 30px 20px; }
-    .select-page-content .btn-primary { height: 55px; margin-bottom: 15px; border-radius: 4px; font-weight: 400; }
+    
+    /* 清单展示区 */
+    .jc-top-area { background: #fff; border-bottom: 10px solid var(--bg-color); }
+    .jc-empty-header { height: 120px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #999; font-size: 18px; }
+    .jc-records-wrap { padding: 15px; display: none; }
+    .jc-records-list { max-height: 25vh; overflow-y: auto; color: #f39c12; font-size: 14px; line-height: 1.8; }
+    .jc-record-item { border-bottom: 1px dashed #f9f9f9; padding: 6px 0; }
+    .jc-record-item:last-child { border-bottom: none; }
+    .jc-records-summary { font-weight: bold; color: #d32f2f; font-size: 15px; margin-top: 5px; padding-top: 8px; border-top: 1px solid #f0f0f0; }
+    .jc-actions-row { display: flex; justify-content: space-between; gap: 15px; margin-top: 15px; }
+    .jc-actions-row button { flex: 1; height: 38px; border-radius: 19px; border: 1px solid #f0f0f0; background: #fdfdfd; color: #d32f2f; font-size: 14px; font-weight: bold; }
+    .jc-actions-row button.btn-merge { color: #6a74ff; }
   </style>
 </head>
 <body>
@@ -173,7 +178,21 @@
 
   <div id="page-calculator" class="page">
     <div class="nav-bar"><div class="back-btn" onclick="goBack()">‹</div><span id="calc-title">库存材积计算器</span></div>
-    <div class="calc-header"><span>木材人</span><div>库存材积计算器</div></div>
+    
+    <div class="jc-top-area">
+      <div class="jc-empty-header" id="jc-empty-header">
+        <span>木材人</span>
+        <div>库存材积计算器</div>
+      </div>
+      <div class="jc-records-wrap" id="jc-records-wrap">
+        <div class="jc-records-list" id="jc-records-list"></div>
+        <div class="jc-records-summary" id="jc-records-summary"></div>
+        <div class="jc-actions-row">
+          <button onclick="clearJcRecords()">清空检尺数据</button>
+          <button class="btn-merge" id="btn-jc-merge" onclick="toggleJcMerge()">相同规格合并</button>
+        </div>
+      </div>
+    </div>
     
     <div class="calc-grid">
       <div class="calc-cell" style="width: 100%; border-right: none;">
@@ -198,19 +217,16 @@
         <input type="number" id="jc-wid" placeholder="输入宽度" style="width: 70px;">
         <div class="natural-width-btn" id="btn-jc-wid" onclick="toggleNatWidth('jc')">自然宽</div>
       </div>
-      <div class="calc-cell" style="padding: 0; border: none;"></div>
-      <div class="calc-cell" style="border-bottom: none;"><div class="clabel">单价</div><input type="number" id="jc-price" placeholder="输入单价"></div>
-      <div class="calc-cell" style="padding: 10px; border-bottom: none;">
-        <div class="calc-action-btn" onclick="calcJc()">计 算</div>
+      <div class="calc-cell" style="border-left: 1px solid #f5f5f5;">
+        <div class="clabel">单价</div><input type="number" id="jc-price" placeholder="输入单价">
       </div>
-    </div>
-    
-    <div class="jc-result-display" id="jc-res-display">
-      计算结果待生成...
+      <div class="calc-cell" style="width: 100%; padding: 15px;">
+        <div class="calc-action-btn" onclick="calcAndAddJc()">计 算 并 添 加</div>
+      </div>
     </div>
 
     <div class="bottom-submit-bar" style="padding: 15px; background: transparent;">
-      <button class="btn-primary" id="btn-submit-jc" style="height: 50px;" onclick="submitJcDirectly()">提交入库检尺单</button>
+      <button class="btn-primary" id="btn-submit-jc" style="height: 50px;" onclick="submitJcList()">提交检尺单</button>
     </div>
   </div>
 
@@ -271,115 +287,235 @@
     function getToday() { let d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
 
     const DB_KEY = 'wood_inventory_db';
-    let currentOrderType = 'inbound'; // 记录当前是入库还是出库
+    let currentOrderType = 'inbound';
 
     // =========================================================================
-    // 第一条线：按检尺直接操作库存 (计算器直连)
+    // 第一条线：按检尺连续录入 -> 存入/扣减库存
     // =========================================================================
     let isNaturalWidJc = false; 
     let jcPkgCount = 1;         
-    let jcVol = 0;              
+    
+    let jcRecords = [];    // 暂存录入的检尺清单
+    let isJcMerged = false; // 是否开启合并显示
 
-    // 打开计算器并配置模式
+    // 打开计算器，初始化
     function openCalculator(type) {
       currentOrderType = type;
+      document.getElementById('calc-title').innerText = type === 'inbound' ? '入库检尺' : '出库检尺';
+      document.getElementById('btn-submit-jc').style.backgroundColor = type === 'inbound' ? 'var(--primary-color)' : '#ff4c4c';
       
-      // 动态修改标题和按钮文字
-      document.getElementById('calc-title').innerText = type === 'inbound' ? '入库检尺计算' : '出库检尺计算';
-      document.getElementById('btn-submit-jc').innerText = type === 'inbound' ? '确认检尺并入库' : '确认检尺并出库';
-      document.getElementById('btn-submit-jc').style.backgroundColor = type === 'inbound' ? 'var(--primary-color)' : '#ff4c4c'; // 出库变红
-      
-      // 清空残留数据
+      // 清空表单与缓存
+      clearJcInputs();
+      jcRecords = [];
+      isJcMerged = false;
+      renderJcList();
+      navTo('page-calculator');
+    }
+
+    function clearJcInputs() {
       document.getElementById('jc-len').value = '';
       document.getElementById('jc-pcs').value = '';
       document.getElementById('jc-thi').value = '';
       document.getElementById('jc-wid').value = '';
       document.getElementById('jc-price').value = '';
       jcPkgCount = 1; document.getElementById('jc-pkg-txt').innerText = 1;
-      jcVol = 0; document.getElementById('jc-res-display').innerText = '计算结果待生成...';
-      
-      navTo('page-calculator');
     }
 
-    // 检尺包数加减
     function adjPkg(val) {
       jcPkgCount = Math.max(1, jcPkgCount + val);
       document.getElementById('jc-pkg-txt').innerText = jcPkgCount;
     }
     
-    // 执行检尺计算
-    function calcJc() {
+    // 【核心】：点击“计算”并加入清单
+    function calcAndAddJc() {
       let len = parseFloat(document.getElementById('jc-len').value) || 0;
       let thi = parseFloat(document.getElementById('jc-thi').value) || 0;
-      let wid = parseFloat(document.getElementById('jc-wid').value) || 0;
-      let pcs = parseFloat(document.getElementById('jc-pcs').value) || 0;
-      let price = parseFloat(document.getElementById('jc-price').value) || 0;
-      
-      if(!isNaturalWidJc && len && thi && wid && pcs) {
-        jcVol = (len * thi * wid / 1000000) * pcs * jcPkgCount;
-      } else if (isNaturalWidJc) {
-        let inputVol = prompt("自然宽模式，请输入测量的总方数:", "0.0000");
-        if(inputVol) jcVol = parseFloat(inputVol) || 0;
-      }
-      
-      let totalPrice = jcVol * price;
-      document.getElementById('jc-res-display').innerHTML = `体积: <span style="color:#000">${jcVol.toFixed(4)}</span> m³ | 总额: ¥${totalPrice.toFixed(2)}`;
-    }
-
-    // 【核心】提交检尺，直接入库/出库
-    function submitJcDirectly() {
-      let len = document.getElementById('jc-len').value;
-      let thi = document.getElementById('jc-thi').value;
-      let wid = isNaturalWidJc ? '自然宽' : document.getElementById('jc-wid').value;
+      let wid = isNaturalWidJc ? '自然宽' : (parseFloat(document.getElementById('jc-wid').value) || 0);
       let pcs = parseFloat(document.getElementById('jc-pcs').value) || 0;
       let price = parseFloat(document.getElementById('jc-price').value) || 0;
       let tree = document.getElementById('jc-tree').value;
 
-      if(!len || !thi || (!isNaturalWidJc && !wid)) { alert("请输入长宽厚信息！"); return; }
-      if(jcVol <= 0) { alert("请先点击【计算】按钮！"); return; }
-
-      let totalPrice = jcVol * price;
-      let spec = thi + '*' + wid;
-      let db = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
-
-      if(currentOrderType === 'inbound') {
-        // 直接存入库存
-        db.unshift({
-          id: new Date().getTime(),
-          specid: 'JC-' + Math.floor(1000 + Math.random() * 9000),
-          tree: tree, spec: spec, len: len,
-          pkg: jcPkgCount, pcs: pcs * jcPkgCount,
-          vol: jcVol.toFixed(4), price: totalPrice.toFixed(2)
-        });
-        alert("检尺入库成功！库存已增加。");
-      } 
-      else {
-        // 从库存中扣减
-        let matched = db.find(inv => inv.tree === tree && inv.spec === spec && parseFloat(inv.len) === parseFloat(len));
-        if(!matched) {
-          alert("出库失败：仓库中没有找到 【"+tree+" "+spec+" 长"+len+"m】 的木材！"); return;
-        }
-        if(matched.pkg < jcPkgCount) {
-          alert("出库失败：库存数量不足，当前仅剩 " + matched.pkg + " 包。"); return;
-        }
-        
-        matched.pkg -= jcPkgCount;
-        matched.pcs -= (pcs * jcPkgCount);
-        matched.vol = (parseFloat(matched.vol) - jcVol).toFixed(4);
-        matched.price = (parseFloat(matched.price) - totalPrice).toFixed(2);
-        
-        // 记录出库统计
-        let todayOut = parseFloat(localStorage.getItem('today_outbound_vol') || 0);
-        localStorage.setItem('today_outbound_vol', (todayOut + jcVol).toFixed(4));
-        alert("检尺出库成功！库存已扣减。");
+      if(!len || !thi || (!isNaturalWidJc && !wid) || !pcs) {
+         alert("请完善长度、厚度、宽度和数量信息！"); return;
       }
 
-      // 清理空包数据并保存
+      let vol = 0;
+      if(!isNaturalWidJc) {
+        vol = (len * thi * wid / 1000000) * pcs * jcPkgCount;
+      } else {
+        let inputVol = prompt("自然宽模式，请输入测量的总方数:", "0.0000");
+        if(inputVol) vol = parseFloat(inputVol) || 0;
+        if(vol <= 0) return;
+      }
+      
+      let totalPrice = vol * price;
+
+      // 压入暂存数组
+      jcRecords.push({
+         tree: tree,
+         len: len,
+         thi: thi,
+         wid: wid,
+         spec: thi + '*' + wid,
+         pkg: jcPkgCount,
+         pcsPerPkg: pcs,
+         pcs: pcs * jcPkgCount, // 该批次总块数
+         vol: vol,
+         price: price,
+         totalPrice: totalPrice
+      });
+
+      // 录入成功后自动清空“每包数量”，方便业务员接着录
+      document.getElementById('jc-pcs').value = '';
+      jcPkgCount = 1; 
+      document.getElementById('jc-pkg-txt').innerText = '1';
+
+      renderJcList();
+    }
+
+    // 渲染上方的清单区
+    function renderJcList() {
+      let headerEl = document.getElementById('jc-empty-header');
+      let wrapEl = document.getElementById('jc-records-wrap');
+      let listEl = document.getElementById('jc-records-list');
+      let sumEl = document.getElementById('jc-records-summary');
+      let btnMerge = document.getElementById('btn-jc-merge');
+
+      if(jcRecords.length === 0) {
+         headerEl.style.display = 'flex';
+         wrapEl.style.display = 'none';
+         return;
+      }
+      
+      headerEl.style.display = 'none';
+      wrapEl.style.display = 'block';
+      btnMerge.innerText = isJcMerged ? '显示所有规格' : '相同规格合并';
+
+      let displayData = [];
+      if(isJcMerged) {
+         // 合并相同规格
+         let map = {};
+         jcRecords.forEach(item => {
+            let key = `${item.tree}_${item.len}_${item.spec}_${item.price}`;
+            if(!map[key]) {
+               map[key] = { ...item, pkg: 0, pcs: 0, vol: 0, totalPrice: 0 };
+            }
+            map[key].pkg += item.pkg;
+            map[key].pcs += item.pcs;
+            map[key].vol += item.vol;
+            map[key].totalPrice += item.totalPrice;
+         });
+         displayData = Object.values(map);
+      } else {
+         displayData = jcRecords;
+      }
+
+      let html = '';
+      let tPcs = 0, tPkg = 0, tVol = 0, tMoney = 0;
+
+      displayData.forEach((item, idx) => {
+         tPcs += item.pcs; tPkg += item.pkg; tVol += item.vol; tMoney += item.totalPrice;
+         
+         // 完美复刻截图中的文字排版
+         if(!isJcMerged) {
+            html += `<div class="jc-record-item">
+              ${idx+1}、 ${item.len}x${item.thi}x${item.wid}, ${item.pcsPerPkg}x${item.pkg}块, ${item.vol.toFixed(4)}立<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;${item.price}元/立, ${item.totalPrice.toFixed(2)}元
+            </div>`;
+         } else {
+            html += `<div class="jc-record-item">
+              ${idx+1}、 ${item.len}x${item.thi}x${item.wid}, ${item.pcs}块, ${item.pkg}包, ${item.vol.toFixed(4)}立<br>
+              &nbsp;&nbsp;&nbsp;&nbsp;${item.price}元/立, ${item.totalPrice.toFixed(2)}元
+            </div>`;
+         }
+      });
+
+      listEl.innerHTML = html;
+      sumEl.innerHTML = `计：${tPcs} 块, ${tPkg} 包, ${tVol.toFixed(4)} 立, ${tMoney.toFixed(2)} 元`;
+    }
+
+    // 清空检尺
+    function clearJcRecords() {
+      if(confirm('确定要清空上方已录入的检尺数据吗？')) {
+         jcRecords = [];
+         renderJcList();
+      }
+    }
+
+    // 切换合并视图
+    function toggleJcMerge() {
+      isJcMerged = !isJcMerged;
+      renderJcList();
+    }
+
+    // 【核心】提交整个检尺清单，正式影响库存
+    function submitJcList() {
+      if(jcRecords.length === 0) {
+         alert("请先录入木材信息并点击【计算并添加】！"); return;
+      }
+
+      let db = JSON.parse(localStorage.getItem(DB_KEY) || '[]');
+
+      // 无论展示是否合并，存入数据库时我们都做一次合并，让库存记录更干净
+      let map = {};
+      jcRecords.forEach(item => {
+         let key = `${item.tree}_${item.len}_${item.spec}_${item.price}`;
+         if(!map[key]) {
+            map[key] = {
+               id: new Date().getTime() + Math.random(),
+               specid: 'JC-' + Math.floor(1000 + Math.random() * 9000),
+               tree: item.tree, spec: item.spec, len: item.len,
+               pkg: 0, pcs: 0, vol: 0, price: 0, unitPrice: item.price
+            };
+         }
+         map[key].pkg += item.pkg;
+         map[key].pcs += item.pcs;
+         map[key].vol += item.vol;
+         map[key].price += item.totalPrice;
+      });
+      let finalRecords = Object.values(map);
+
+      if(currentOrderType === 'inbound') {
+         // 批量入库
+         finalRecords.forEach(rec => {
+            rec.vol = rec.vol.toFixed(4);
+            rec.price = rec.price.toFixed(2);
+            db.unshift(rec);
+         });
+         alert("批量检尺入库成功！库存已增加。");
+      } else {
+         // 批量出库扣减
+         let totalOutVol = 0;
+         for(let i=0; i<finalRecords.length; i++) {
+            let outItem = finalRecords[i];
+            let matched = db.find(inv => inv.tree === outItem.tree && inv.spec === outItem.spec && parseFloat(inv.len) === parseFloat(outItem.len));
+
+            if(!matched) {
+               alert(`出库失败：仓库中未找到 【${outItem.tree} ${outItem.spec} 长${outItem.len}m】\n请检查。`);
+               return; 
+            }
+            if(matched.pkg < outItem.pkg) {
+               alert(`出库失败：【${outItem.tree} ${outItem.spec} 长${outItem.len}m】库存不足，仅剩 ${matched.pkg} 包。`);
+               return;
+            }
+            matched.pkg -= outItem.pkg;
+            matched.pcs -= outItem.pcs;
+            matched.vol = (parseFloat(matched.vol) - outItem.vol).toFixed(4);
+            matched.price = (parseFloat(matched.price) - outItem.price).toFixed(2);
+            totalOutVol += outItem.vol;
+         }
+         let todayOut = parseFloat(localStorage.getItem('today_outbound_vol') || 0);
+         localStorage.setItem('today_outbound_vol', (todayOut + totalOutVol).toFixed(4));
+         alert("批量检尺出库成功！库存已自动扣减。");
+      }
+
+      // 剔除被扣成0包的空数据
       db = db.filter(inv => inv.pkg > 0);
       localStorage.setItem(DB_KEY, JSON.stringify(db));
       
+      jcRecords = [];
       loadInventory(); 
-      navTo('page-inventory'); // 自动跳到库存页查看结果
+      navTo('page-inventory');
     }
 
 
